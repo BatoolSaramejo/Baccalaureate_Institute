@@ -1,7 +1,12 @@
 import "dotenv/config";
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
-import User from "./models/User.js"; // عدّل المسار/الاسم حسب ملفك (User.js أو Users.js)
+import User from "./models/User.js";
+
+if (!process.env.ADMIN_PASSWORD) {
+  console.error("Set ADMIN_PASSWORD in .env first");
+  process.exit(1);
+}
 
 const run = async () => {
   await mongoose.connect(process.env.DB_URI);
@@ -12,7 +17,7 @@ const run = async () => {
     return process.exit(0);
   }
 
-  const hashed = await bcrypt.hash("Admin@12345", 10);
+  const hashed = await bcrypt.hash(process.env.ADMIN_PASSWORD, 10);
 
   await User.create({
     username: "admin",
@@ -21,7 +26,7 @@ const run = async () => {
     role: "admin",
   });
 
-  console.log("Admin created: admin@test.com / Admin@12345");
+  console.log("Admin created: admin@test.com");
   process.exit(0);
 };
 
